@@ -1,0 +1,121 @@
+{
+  "version": 1,
+  "exportedAt": "2026-07-27T08:15:14.668Z",
+  "tables": {
+    "vocabulary": [
+      {
+        "word": "meticulous",
+        "hindiMeaning": "सावधानीपूर्वक",
+        "englishMeaning": "Very careful and precise",
+        "exampleSentence": "",
+        "sourceFeature": "manual",
+        "tags": [],
+        "createdAt": "2026-07-27T07:37:19.381Z",
+        "easeFactor": 2.5,
+        "intervalDays": 1,
+        "nextReviewDate": "2026-07-28",
+        "lastReviewed": "2026-07-27T07:38:25.565Z",
+        "status": "learning",
+        "timesUsed": 1,
+        "timesCorrect": 1,
+        "id": 1
+      }
+    ],
+    "mistakes": [],
+    "conversations": [],
+    "dailyProgress": [],
+    "achievements": [
+      {
+        "key": "first_session",
+        "progress": 0,
+        "unlockedAt": null,
+        "id": 1
+      },
+      {
+        "key": "streak_3",
+        "progress": 0,
+        "unlockedAt": null,
+        "id": 2
+      },
+      {
+        "key": "streak_7",
+        "progress": 0,
+        "unlockedAt": null,
+        "id": 3
+      },
+      {
+        "key": "streak_30",
+        "progress": 0,
+        "unlockedAt": null,
+        "id": 4
+      },
+      {
+        "key": "words_25",
+        "progress": 4,
+        "unlockedAt": null,
+        "id": 5
+      },
+      {
+        "key": "words_100",
+        "progress": 1,
+        "unlockedAt": null,
+        "id": 6
+      },
+      {
+        "key": "words_mastered_25",
+        "progress": 0,
+        "unlockedAt": null,
+        "id": 7
+      },
+      {
+        "key": "speaking_60",
+        "progress": 0,
+        "unlockedAt": null,
+        "id": 8
+      },
+      {
+        "key": "speaking_300",
+        "progress": 0,
+        "unlockedAt": null,
+        "id": 9
+      },
+      {
+        "key": "roleplay_5",
+        "progress": 0,
+        "unlockedAt": null,
+        "id": 10
+      },
+      {
+        "key": "interview_3",
+        "progress": 0,
+        "unlockedAt": null,
+        "id": 11
+      },
+      {
+        "key": "story_5",
+        "progress": 0,
+        "unlockedAt": null,
+        "id": 12
+      },
+      {
+        "key": "mistakes_reviewed_20",
+        "progress": 0,
+        "unlockedAt": null,
+        "id": 13
+      },
+      {
+        "key": "confidence_80",
+        "progress": 0,
+        "unlockedAt": null,
+        "id": 14
+      }
+    ],
+    "roleplays": [],
+    "stories": []
+  },
+  "settings": {
+    "fluentmind-settings": null,
+    "fluentmind-auth": "{\"state\":{\"user\":{\"name\":\"Priya\",\"avatarEmoji\":\"🙂\",\"goalMinutesPerDay\":10,\"createdAt\":\"2026-07-27T07:11:58.025Z\"},\"isAuthenticated\":true},\"version\":0}",
+    "fluentmind-ui": null
+  }
+}
