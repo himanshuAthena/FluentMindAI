@@ -7,6 +7,7 @@ import LandingPage from '@/pages/landing/LandingPage'
 import NotFoundPage from '@/pages/NotFoundPage'
 
 const LoginPage = lazy(() => import('@/pages/auth/LoginPage'))
+const RegisterPage = lazy(() => import('@/pages/auth/RegisterPage'))
 const DashboardPage = lazy(() => import('@/pages/dashboard/DashboardPage'))
 const CoachPage = lazy(() => import('@/pages/coach/CoachPage'))
 const VocabularyLabPage = lazy(() => import('@/pages/vocabulary/VocabularyLabPage'))
@@ -24,7 +25,10 @@ export const router = createBrowserRouter([
   { path: '/', element: <LandingPage /> },
   {
     element: <AuthLayout />,
-    children: [{ path: '/login', element: <LoginPage /> }],
+    children: [
+      { path: '/login', element: <LoginPage /> },
+      { path: '/register', element: <RegisterPage /> },
+    ],
   },
   {
     element: <RequireAuth />,
@@ -38,7 +42,7 @@ export const router = createBrowserRouter([
           { path: 'vocabulary', element: <VocabularyLabPage /> },
           { path: 'think-in-english', element: <ThinkInEnglishPage /> },
           { path: 'roleplay', element: <RoleplayPage /> },
-          { path: 'roleplay/:personaId', element: <RoleplaySessionPage /> },
+          { path: 'roleplay/:scenarioId', element: <RoleplaySessionPage /> },
           { path: 'interview', element: <InterviewPage /> },
           { path: 'story-builder', element: <StoryBuilderPage /> },
           { path: 'mistakes', element: <MistakeJournalPage /> },

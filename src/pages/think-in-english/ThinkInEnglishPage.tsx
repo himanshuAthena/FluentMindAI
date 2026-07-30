@@ -5,58 +5,36 @@ import { PageHeader } from '@/components/shared/PageHeader'
 import { GlassCard } from '@/components/shared/GlassCard'
 import { SpeechInputCard } from '@/components/shared/SpeechInputCard'
 import { ThinkResult } from '@/features/think-in-english/ThinkResult'
-import { useOllamaChat } from '@/hooks/useOllamaChat'
-import { useOllamaStatus } from '@/hooks/useOllamaStatus'
-import { useAiProviderMessages } from '@/hooks/useAiProviderMessages'
-import { buildThinkInEnglishPrompt } from '@/utils/promptTemplates'
-import { thinkInEnglishEvaluationSchema, type ThinkInEnglishEvaluation } from '@/utils/aiSchemas'
+import { useEvaluateThinkInEnglish } from '@/hooks/useThinkInEnglish'
+import type { ThinkInEnglishSession } from '@/types'
 import { getRandomPrompt, type ThinkPrompt } from '@/data/thinkInEnglishPrompts'
-import * as mistakesService from '@/services/mistakes'
-import * as progressService from '@/services/progress'
-import { evaluateAchievements } from '@/services/achievements'
+import { useEvaluateAchievements } from '@/hooks/useEvaluateAchievements'
+import { ApiError } from '@/services/apiClient'
 
 export default function ThinkInEnglishPage() {
-  const { sendJson, isLoading } = useOllamaChat()
-  const { status } = useOllamaStatus()
-  const { connectHint, troubleshoot } = useAiProviderMessages()
+  const evaluateThinkInEnglish = useEvaluateThinkInEnglish()
+  const evaluateAchievements = useEvaluateAchievements()
   const [prompt, setPrompt] = useState<ThinkPrompt>(() => getRandomPrompt())
-  const [spokenEnglish, setSpokenEnglish] = useState('')
-  const [result, setResult] = useState<ThinkInEnglishEvaluation | null>(null)
+  const [result, setResult] = useState<ThinkInEnglishSession | null>(null)
   const [completedCount, setCompletedCount] = useState(0)
 
-  const handleSubmit = async (text: string, elapsedSeconds: number) => {
-    setSpokenEnglish(text)
+  const handleSubmit = async (text: string) => {
     try {
-      const evaluation = await sendJson(
-        thinkInEnglishEvaluationSchema,
-        buildThinkInEnglishPrompt(prompt.hindi, text),
-      )
-      setResult(evaluation)
+      const session = await evaluateThinkInEnglish.mutateAsync({
+        hindiSentence: prompt.hindi,
+        userAnswer: text,
+      })
+      setResult(session)
       setCompletedCount((c) => c + 1)
-
-      const minutes = Math.max(0.2, elapsedSeconds / 60)
-      await progressService.addSpeakingMinutes(minutes)
-      await progressService.incrementSessions()
-      if (!evaluation.isCorrect) {
-        await progressService.incrementMistakes(1)
-        await mistakesService.addMistake({
-          type: 'grammar',
-          original: text,
-          corrected: evaluation.correction,
-          explanation: `From a Think in English drill: "${prompt.hindi}"`,
-          sourceFeature: 'think_in_english',
-        })
-      }
       await evaluateAchievements()
-    } catch {
-      toast.error(`Could not evaluate your sentence. ${troubleshoot}`)
+    } catch (err) {
+      toast.error(err instanceof ApiError ? err.message : 'Could not evaluate your sentence. Please try again.')
     }
   }
 
   const handleNext = () => {
     setPrompt(getRandomPrompt(prompt.id))
     setResult(null)
-    setSpokenEnglish('')
   }
 
   return (
@@ -83,15 +61,13 @@ export default function ThinkInEnglishPage() {
 
       <div className="mx-auto max-w-2xl">
         {result ? (
-          <ThinkResult spokenEnglish={spokenEnglish} result={result} onNext={handleNext} />
+          <ThinkResult session={result} onNext={handleNext} />
         ) : (
           <SpeechInputCard
-            onSubmit={handleSubmit}
-            aiDisabled={status === 'disconnected'}
-            isEvaluating={isLoading}
+            onSubmit={(text) => void handleSubmit(text)}
+            isEvaluating={evaluateThinkInEnglish.isPending}
             placeholder="Speak your English translation, or type it here."
             submitLabel="Check my English"
-            disabledHint={connectHint}
           />
         )}
       </div>

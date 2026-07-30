@@ -2,20 +2,24 @@ import Dexie, { type EntityTable } from 'dexie'
 import type {
   AchievementRecord,
   ConversationRecord,
-  DailyProgress,
-  Mistake,
-  RoleplaySession,
+  LegacyDailyProgress,
+  LegacyMistake,
+  LegacyRoleplaySession,
+  LegacyVocabularyWord,
   StoryRecord,
-  VocabularyWord,
 } from '@/types'
 
 class FluentMindDB extends Dexie {
-  vocabulary!: EntityTable<VocabularyWord, 'id'>
-  mistakes!: EntityTable<Mistake, 'id'>
+  /** Orphaned — vocabulary now lives on the backend. Kept for old export/import compatibility. */
+  vocabulary!: EntityTable<LegacyVocabularyWord, 'id'>
+  /** Orphaned — mistakes are now auto-logged server-side. Kept for old export/import compatibility. */
+  mistakes!: EntityTable<LegacyMistake, 'id'>
   conversations!: EntityTable<ConversationRecord, 'id'>
-  dailyProgress!: EntityTable<DailyProgress, 'date'>
+  /** Orphaned — progress now lives on the backend. Kept for old export/import compatibility. */
+  dailyProgress!: EntityTable<LegacyDailyProgress, 'date'>
   achievements!: EntityTable<AchievementRecord, 'id'>
-  roleplays!: EntityTable<RoleplaySession, 'id'>
+  /** Orphaned — roleplay conversations now live on the backend. Kept for old export/import compatibility. */
+  roleplays!: EntityTable<LegacyRoleplaySession, 'id'>
   stories!: EntityTable<StoryRecord, 'id'>
 
   constructor() {

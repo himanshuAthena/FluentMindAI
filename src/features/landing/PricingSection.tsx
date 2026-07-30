@@ -5,11 +5,11 @@ import { Button } from '@/components/ui/button'
 
 const INCLUDED = [
   'All 10 speaking & learning features',
-  "AI conversations via Gemini's free tier, or fully local with Ollama",
+  'AI-scored feedback on every session',
   'Unlimited vocabulary & spaced repetition',
   'Progress analytics & achievements',
-  'Your practice data never leaves your device',
-  'No account, no credit card, ever',
+  'Your progress syncs across devices',
+  'Free account, no credit card',
 ]
 
 export function PricingSection() {
@@ -20,8 +20,7 @@ export function PricingSection() {
           Simple pricing: it's free
         </h2>
         <p className="mt-3 text-muted-foreground">
-          FluentMind AI runs on your device. Bring your own free Gemini API key, or run a model
-          fully locally with Ollama — either way, there's no server to pay for.
+          Create a free account and start speaking — no credit card required.
         </p>
       </div>
 

@@ -10,11 +10,13 @@ const TYPE_LABEL: Record<string, string> = {
   grammar: 'Grammar',
   vocabulary: 'Vocabulary',
   pronunciation: 'Pronunciation',
-  confidence: 'Confidence',
+  expression: 'Expression',
+  other: 'Other',
 }
 
 export function RecentMistakesCard() {
-  const mistakes = useAllMistakes().slice(0, 4)
+  const { mistakes: allMistakes } = useAllMistakes()
+  const mistakes = allMistakes.slice(0, 4)
 
   return (
     <GlassCard className="p-5">
@@ -40,13 +42,13 @@ export function RecentMistakesCard() {
             <div key={m.id} className="rounded-lg border border-border/50 p-3">
               <div className="flex items-center justify-between gap-2">
                 <Badge variant="secondary" className="text-[10px]">
-                  {TYPE_LABEL[m.type]}
+                  {TYPE_LABEL[m.mistake_type]}
                 </Badge>
               </div>
               <p className="mt-1.5 text-sm text-muted-foreground line-through decoration-status-critical/50">
-                {m.original}
+                {m.original_text}
               </p>
-              <p className="text-sm text-foreground">{m.corrected}</p>
+              <p className="text-sm text-foreground">{m.corrected_text}</p>
             </div>
           ))}
         </div>

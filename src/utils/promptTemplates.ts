@@ -1,5 +1,4 @@
 import type { ChatMessage } from '@/types'
-import type { RoleplayPersona } from '@/types'
 import type { InterviewTrack } from '@/types'
 
 const COACH_PERSONA = `You are FluentMind AI, an expert English speaking coach for Hindi-speaking learners.
@@ -56,39 +55,6 @@ export function buildThinkInEnglishPrompt(
       role: 'user',
       content: `Hindi sentence: ${hindiPrompt}\nLearner's spoken English: ${spokenEnglish}`,
     },
-  ]
-}
-
-export function buildRoleplaySystemPrompt(persona: RoleplayPersona): ChatMessage {
-  return {
-    role: 'system',
-    content: `You are roleplaying as ${persona.name}, a ${persona.role}, to help a Hindi-speaking learner practice spoken English in a realistic scenario.
-Persona details: ${persona.systemPrompt}
-Stay in character. Keep replies conversational and natural, 1-3 sentences. Gently keep the conversation moving forward.
-Difficulty level: ${persona.difficulty}. Never break character to explain grammar — that happens in a separate review step.`,
-  }
-}
-
-export function buildRoleplayScoringPrompt(
-  persona: RoleplayPersona,
-  transcript: string,
-): ChatMessage[] {
-  return [
-    {
-      role: 'system',
-      content: jsonOnly(
-        `${COACH_PERSONA}\n\nThe learner just finished a roleplay conversation as a ${persona.role} scenario ("${persona.name}"). Score their English performance across the conversation, looking only at the learner's turns.`,
-        `{
-  "fluency": number 0-100,
-  "grammar": number 0-100,
-  "vocabulary": number 0-100,
-  "confidence": number 0-100,
-  "overall": number 0-100,
-  "feedback": string (3-4 sentences, specific and encouraging, mention one concrete thing to improve)
-}`,
-      ),
-    },
-    { role: 'user', content: transcript },
   ]
 }
 

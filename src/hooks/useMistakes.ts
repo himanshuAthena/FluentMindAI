@@ -1,36 +1,39 @@
-import { useLiveQuery } from 'dexie-react-hooks'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import * as mistakesService from '@/services/mistakes'
-import type { MistakeType } from '@/types'
+import type { ListMistakesParams } from '@/services/mistakes'
 
-export function useAllMistakes() {
-  return useLiveQuery(() => mistakesService.getAllMistakes(), []) ?? []
+const MISTAKES_KEY = ['mistakes'] as const
+
+export function useAllMistakes(params?: ListMistakesParams) {
+  const query = useQuery({
+    queryKey: [...MISTAKES_KEY, params],
+    queryFn: () => mistakesService.fetchMistakes(params),
+  })
+  return { mistakes: query.data?.results ?? [], ...query }
 }
 
-export function useMistakesByType(type: MistakeType) {
-  return useLiveQuery(() => mistakesService.getMistakesByType(type), [type]) ?? []
+async function fetchWeeklyMistakes() {
+  const { results } = await mistakesService.fetchMistakes()
+  const weekAgo = Date.now() - 7 * 24 * 60 * 60 * 1000
+  return results.filter((m) => new Date(m.created_at).getTime() >= weekAgo)
 }
 
 export function useWeeklyMistakes() {
-  return useLiveQuery(() => mistakesService.getWeeklyMistakes(), []) ?? []
+  const query = useQuery({ queryKey: [...MISTAKES_KEY, 'weekly'], queryFn: fetchWeeklyMistakes })
+  return { mistakes: query.data ?? [], ...query }
 }
 
 export function useMistakeStats() {
-  return (
-    useLiveQuery(() => mistakesService.getMistakeStats(), []) ?? {
-      total: 0,
-      unreviewed: 0,
-      byType: {},
-    }
-  )
+  return useQuery({ queryKey: [...MISTAKES_KEY, 'statistics'], queryFn: mistakesService.fetchStatistics })
 }
 
-export function useMistakesGrouped() {
-  return (
-    useLiveQuery(() => mistakesService.groupByType(), []) ?? {
-      grammar: [],
-      vocabulary: [],
-      pronunciation: [],
-      confidence: [],
-    }
-  )
+export function useResolveMistake() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: mistakesService.resolveMistake,
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: MISTAKES_KEY })
+      void queryClient.invalidateQueries({ queryKey: ['dashboard'] })
+    },
+  })
 }

@@ -1,14 +1,12 @@
-import { useLiveQuery } from 'dexie-react-hooks'
 import { History } from 'lucide-react'
-import { getConversations } from '@/services/conversations'
+import { useSpeakingHistory } from '@/hooks/useCoach'
 import { GlassCard } from '@/components/shared/GlassCard'
 import { EmptyState } from '@/components/shared/EmptyState'
 
 export function CoachHistory() {
-  const sessions = useLiveQuery(() => getConversations('coach'), []) ?? []
-  const recent = sessions.slice(0, 5)
+  const { sessions } = useSpeakingHistory(5)
 
-  if (recent.length === 0) {
+  if (sessions.length === 0) {
     return (
       <EmptyState
         icon={History}
@@ -21,25 +19,19 @@ export function CoachHistory() {
 
   return (
     <div className="space-y-2">
-      {recent.map((session) => {
-        const meta = session.metadata as
-          { fluencyScore?: number; confidenceScore?: number } | undefined
-        return (
-          <GlassCard key={session.id} className="flex items-center justify-between p-3">
-            <div className="min-w-0">
-              <p className="truncate text-sm text-foreground">{session.messages[0]?.content}</p>
-              <p className="text-xs text-muted-foreground">
-                {new Date(session.createdAt).toLocaleString()}
-              </p>
-            </div>
-            {meta?.fluencyScore !== undefined && (
-              <span className="shrink-0 rounded-full bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary">
-                {meta.fluencyScore}
-              </span>
-            )}
-          </GlassCard>
-        )
-      })}
+      {sessions.map((session) => (
+        <GlassCard key={session.id} className="flex items-center justify-between p-3">
+          <div className="min-w-0">
+            <p className="truncate text-sm text-foreground">{session.transcript}</p>
+            <p className="text-xs text-muted-foreground">
+              {new Date(session.created_at).toLocaleString()}
+            </p>
+          </div>
+          <span className="shrink-0 rounded-full bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary">
+            {session.fluency_score}
+          </span>
+        </GlassCard>
+      ))}
     </div>
   )
 }

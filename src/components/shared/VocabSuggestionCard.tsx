@@ -3,31 +3,32 @@ import { Check, Plus, Volume2 } from 'lucide-react'
 import type { VocabularySuggestion } from '@/utils/aiSchemas'
 import { Button } from '@/components/ui/button'
 import { useSpeechSynthesis } from '@/hooks/useSpeechSynthesis'
-import * as vocabularyService from '@/services/vocabulary'
-import * as progressService from '@/services/progress'
-import type { FeatureKey } from '@/types'
+import { useAddWord } from '@/hooks/useVocabulary'
+import { ApiError } from '@/services/apiClient'
 import { toast } from 'sonner'
 
 interface VocabSuggestionCardProps {
   suggestion: VocabularySuggestion
-  sourceFeature: FeatureKey
 }
 
-export function VocabSuggestionCard({ suggestion, sourceFeature }: VocabSuggestionCardProps) {
+export function VocabSuggestionCard({ suggestion }: VocabSuggestionCardProps) {
   const { speak } = useSpeechSynthesis()
+  const addWord = useAddWord()
   const [added, setAdded] = useState(false)
 
   const handleAdd = async () => {
-    await vocabularyService.addWord({
-      word: suggestion.word,
-      hindiMeaning: suggestion.hindiMeaning,
-      englishMeaning: suggestion.meaning,
-      exampleSentence: suggestion.example,
-      sourceFeature,
-    })
-    await progressService.incrementWordsLearned(1)
-    setAdded(true)
-    toast.success(`"${suggestion.word}" added to your vocabulary`)
+    try {
+      await addWord.mutateAsync(suggestion.word)
+      setAdded(true)
+      toast.success(`"${suggestion.word}" added to your vocabulary`)
+    } catch (err) {
+      if (err instanceof ApiError && err.status === 409) {
+        setAdded(true)
+        toast.info(`"${suggestion.word}" is already in your vocabulary`)
+      } else {
+        toast.error(err instanceof ApiError ? err.message : 'Could not add that word right now.')
+      }
+    }
   }
 
   return (
@@ -51,7 +52,7 @@ export function VocabSuggestionCard({ suggestion, sourceFeature }: VocabSuggesti
           size="sm"
           variant={added ? 'secondary' : 'outline'}
           className="h-7 gap-1 px-2 text-xs"
-          disabled={added}
+          disabled={added || addWord.isPending}
           onClick={() => void handleAdd()}
         >
           {added ? <Check className="size-3.5" /> : <Plus className="size-3.5" />}

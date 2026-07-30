@@ -1,8 +1,8 @@
-import type { ConversationMessage } from '@/types'
+import type { RoleplayMessage } from '@/types'
 import { cn } from '@/lib/utils'
 
 interface ChatBubbleProps {
-  message: ConversationMessage
+  message: RoleplayMessage
   personaName: string
 }
 

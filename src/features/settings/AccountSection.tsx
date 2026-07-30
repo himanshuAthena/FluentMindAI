@@ -7,31 +7,46 @@ import { Label } from '@/components/ui/label'
 import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
 import { useAuthStore } from '@/store/useAuthStore'
+import * as authApi from '@/services/auth'
+import { ApiError } from '@/services/apiClient'
 
 export function AccountSection() {
   const user = useAuthStore((s) => s.user)
-  const login = useAuthStore((s) => s.login)
-  const updateGoal = useAuthStore((s) => s.updateGoal)
-  const logout = useAuthStore((s) => s.logout)
   const navigate = useNavigate()
   const [nameDraft, setNameDraft] = useState(user?.name ?? '')
-  const [goalDraft, setGoalDraft] = useState(String(user?.goalMinutesPerDay ?? 10))
+  const [goalDraft, setGoalDraft] = useState(String(user?.daily_goal ?? 10))
+  const [savingName, setSavingName] = useState(false)
+  const [savingGoal, setSavingGoal] = useState(false)
 
-  const handleSaveName = () => {
-    if (!nameDraft.trim() || !user) return
-    login(nameDraft.trim(), user.avatarEmoji)
-    toast.success('Name updated')
+  const handleSaveName = async () => {
+    if (!nameDraft.trim()) return
+    setSavingName(true)
+    try {
+      await authApi.updateProfile({ name: nameDraft.trim() })
+      toast.success('Name updated')
+    } catch (err) {
+      toast.error(err instanceof ApiError ? err.message : 'Failed to update name')
+    } finally {
+      setSavingName(false)
+    }
   }
 
-  const handleSaveGoal = () => {
+  const handleSaveGoal = async () => {
     const minutes = Number(goalDraft)
     if (!Number.isFinite(minutes) || minutes <= 0) return
-    updateGoal(minutes)
-    toast.success('Daily goal updated')
+    setSavingGoal(true)
+    try {
+      await authApi.updateProfile({ daily_goal: minutes })
+      toast.success('Daily goal updated')
+    } catch (err) {
+      toast.error(err instanceof ApiError ? err.message : 'Failed to update goal')
+    } finally {
+      setSavingGoal(false)
+    }
   }
 
-  const handleLogout = () => {
-    logout()
+  const handleLogout = async () => {
+    await authApi.logout()
     navigate('/', { replace: true })
   }
 
@@ -41,16 +56,14 @@ export function AccountSection() {
         <User className="size-4.5 text-primary" />
         <h2 className="font-semibold text-foreground">Account</h2>
       </div>
-      <p className="mt-1 text-sm text-muted-foreground">
-        This is a local demo profile — everything stays on your device.
-      </p>
+      <p className="mt-1 text-sm text-muted-foreground">{user?.email}</p>
 
       <div className="mt-4 space-y-4">
         <div className="space-y-2">
           <Label htmlFor="name">Display name</Label>
           <div className="flex gap-2">
             <Input id="name" value={nameDraft} onChange={(e) => setNameDraft(e.target.value)} />
-            <Button variant="outline" onClick={handleSaveName}>
+            <Button variant="outline" onClick={handleSaveName} disabled={savingName}>
               Save
             </Button>
           </div>
@@ -68,7 +81,7 @@ export function AccountSection() {
               value={goalDraft}
               onChange={(e) => setGoalDraft(e.target.value)}
             />
-            <Button variant="outline" onClick={handleSaveGoal}>
+            <Button variant="outline" onClick={handleSaveGoal} disabled={savingGoal}>
               Save
             </Button>
           </div>

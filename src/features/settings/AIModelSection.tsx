@@ -59,8 +59,11 @@ export function AIModelSection() {
         <ConnectionStatusBadge />
       </div>
       <p className="mt-1 text-sm text-muted-foreground">
-        Choose between Google's Gemini API (fast, needs a free API key) or a fully local Ollama
-        server (private, no key, but only as fast as your machine).
+        This only powers Story Builder, Interview Practice, and the Vocabulary Quiz — Speaking
+        Coach, Think in English, Roleplay, and vocabulary lookups now run through the FluentMind
+        server and aren't affected by this setting. Choose between Google's Gemini API (fast,
+        needs a free API key) or a fully local Ollama server (private, no key, but only as fast as
+        your machine).
       </p>
 
       <div className="mt-4 grid grid-cols-2 gap-2">

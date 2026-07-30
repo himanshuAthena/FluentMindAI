@@ -1,11 +1,25 @@
 import { db } from './db'
 import { achievementDefs } from '@/data/achievementDefs'
 import type { AchievementDef, AchievementRecord } from '@/types'
-import { getCurrentStreak, getRange } from './progress'
-import { getVocabularyStats } from './vocabulary'
-import { getMistakeStats } from './mistakes'
 
 export type AchievementView = AchievementDef & AchievementRecord
+
+export interface AchievementInputs {
+  streak: number
+  totalWords: number
+  masteredWords: number
+  totalSpeakingMinutes: number
+  /** Speaking + roleplay + think-in-english session counts combined, for `first_session`. */
+  totalSessions: number
+  roleplayCount: number
+  resolvedMistakes: number
+  /** Approximation — the backend only exposes an average, not a per-session max. */
+  averageConfidence: number
+  /** Still local-only (Story Builder has no backend). */
+  storyCount: number
+  /** Still local-only (Interview Practice has no backend). */
+  interviewCount: number
+}
 
 export async function ensureSeeded(): Promise<void> {
   const existingKeys = new Set((await db.achievements.toArray()).map((a) => a.key))
@@ -39,49 +53,31 @@ async function setProgress(key: string, current: number, target: number): Promis
   }
 }
 
-/** Recomputes progress for every achievement against current aggregate stats. Call after key user actions. */
-export async function evaluateAchievements(): Promise<AchievementView[]> {
+/**
+ * Recomputes progress for every achievement against the given aggregate
+ * stats. Inputs are assembled by `useEvaluateAchievements` from backend data
+ * (vocabulary/speaking/roleplay/mistakes now live server-side) plus the two
+ * still-local features (Story Builder, Interview Practice) — this function
+ * itself no longer fetches anything, it just applies the numbers.
+ */
+export async function evaluateAchievements(inputs: AchievementInputs): Promise<AchievementView[]> {
   await ensureSeeded()
 
-  const [
-    streak,
-    vocabStats,
-    mistakeStats,
-    progressRange,
-    roleplayCount,
-    storyCount,
-    interviewCount,
-  ] = await Promise.all([
-    getCurrentStreak(),
-    getVocabularyStats(),
-    getMistakeStats(),
-    getRange(365),
-    db.roleplays.count(),
-    db.stories.count(),
-    db.conversations.where('feature').equals('interview').count(),
-  ])
-
-  const totalSessions = progressRange.reduce((sum, d) => sum + d.sessionsCompleted, 0)
-  const totalMinutes = progressRange.reduce((sum, d) => sum + d.speakingMinutes, 0)
-  const reviewedMistakes = mistakeStats.total - mistakeStats.unreviewed
-  const bestConfidence = Math.max(0, ...progressRange.map((d) => d.confidenceScore))
-  const masteredWords = vocabStats.byStatus.mastered ?? 0
-
   await Promise.all([
-    setProgress('first_session', totalSessions, 1),
-    setProgress('streak_3', streak, 3),
-    setProgress('streak_7', streak, 7),
-    setProgress('streak_30', streak, 30),
-    setProgress('words_25', vocabStats.total, 25),
-    setProgress('words_100', vocabStats.total, 100),
-    setProgress('words_mastered_25', masteredWords, 25),
-    setProgress('speaking_60', totalMinutes, 60),
-    setProgress('speaking_300', totalMinutes, 300),
-    setProgress('roleplay_5', roleplayCount, 5),
-    setProgress('interview_3', interviewCount, 3),
-    setProgress('story_5', storyCount, 5),
-    setProgress('mistakes_reviewed_20', reviewedMistakes, 20),
-    setProgress('confidence_80', bestConfidence, 80),
+    setProgress('first_session', inputs.totalSessions, 1),
+    setProgress('streak_3', inputs.streak, 3),
+    setProgress('streak_7', inputs.streak, 7),
+    setProgress('streak_30', inputs.streak, 30),
+    setProgress('words_25', inputs.totalWords, 25),
+    setProgress('words_100', inputs.totalWords, 100),
+    setProgress('words_mastered_25', inputs.masteredWords, 25),
+    setProgress('speaking_60', inputs.totalSpeakingMinutes, 60),
+    setProgress('speaking_300', inputs.totalSpeakingMinutes, 300),
+    setProgress('roleplay_5', inputs.roleplayCount, 5),
+    setProgress('interview_3', inputs.interviewCount, 3),
+    setProgress('story_5', inputs.storyCount, 5),
+    setProgress('mistakes_reviewed_20', inputs.resolvedMistakes, 20),
+    setProgress('confidence_80', inputs.averageConfidence, 80),
   ])
 
   return getAll()

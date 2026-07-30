@@ -59,7 +59,8 @@ export function DataSection() {
         <h2 className="font-semibold text-foreground">Your data</h2>
       </div>
       <p className="mt-1 text-sm text-muted-foreground">
-        Everything lives in your browser. Export a backup, restore from one, or start fresh.
+        Your account progress is stored securely on our server. This backs up what's still local
+        to this browser — Story Builder, Interview Practice, and achievement badges.
       </p>
 
       <div className="mt-4 flex flex-col gap-2 sm:flex-row">

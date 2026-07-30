@@ -12,13 +12,14 @@ const TYPES: { value: MistakeType | 'all'; label: string }[] = [
   { value: 'grammar', label: 'Grammar' },
   { value: 'vocabulary', label: 'Vocabulary' },
   { value: 'pronunciation', label: 'Pronunciation' },
-  { value: 'confidence', label: 'Confidence' },
+  { value: 'expression', label: 'Expression' },
+  { value: 'other', label: 'Other' },
 ]
 
 export default function MistakeJournalPage() {
-  const all = useAllMistakes()
-  const weekly = useWeeklyMistakes()
-  const stats = useMistakeStats()
+  const { mistakes: all } = useAllMistakes()
+  const { mistakes: weekly } = useWeeklyMistakes()
+  const { data: stats } = useMistakeStats()
 
   return (
     <div className="space-y-6">
@@ -29,11 +30,11 @@ export default function MistakeJournalPage() {
       />
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <StatCard icon={ListChecks} label="Total mistakes" value={stats.total} />
+        <StatCard icon={ListChecks} label="Total mistakes" value={stats?.total ?? 0} />
         <StatCard
           icon={NotebookPen}
-          label="Unreviewed"
-          value={stats.unreviewed}
+          label="Unresolved"
+          value={stats?.unresolved ?? 0}
           accentClassName="bg-status-warning/10 text-status-warning"
         />
         <StatCard
@@ -66,14 +67,14 @@ export default function MistakeJournalPage() {
             ))}
           </TabsList>
           {TYPES.map((t) => {
-            const filtered = t.value === 'all' ? all : all.filter((m) => m.type === t.value)
+            const filtered = t.value === 'all' ? all : all.filter((m) => m.mistake_type === t.value)
             return (
               <TabsContent key={t.value} value={t.value} className="mt-4">
                 {filtered.length === 0 ? (
                   <EmptyState
                     icon={NotebookPen}
                     title="Nothing here yet"
-                    description="Mistakes from Coach, Think in English, Roleplay, and Interview sessions will show up here automatically."
+                    description="Mistakes from Coach, Think in English, and Roleplay sessions will show up here automatically."
                   />
                 ) : (
                   <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">

@@ -5,7 +5,7 @@ import { navGroups } from '@/data/navigation'
 import { cn } from '@/lib/utils'
 import { useAuthStore } from '@/store/useAuthStore'
 import { useUIStore } from '@/store/useUIStore'
-import { useCurrentStreak } from '@/hooks/useProgress'
+import { useStreak } from '@/hooks/useProgress'
 import { useOllamaStatusPoller } from '@/hooks/useOllamaStatus'
 import { Button } from '@/components/ui/button'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
@@ -76,7 +76,7 @@ function UserMenu() {
         <Button variant="ghost" className="flex h-auto items-center gap-2 px-2 py-1.5">
           <Avatar className="size-7">
             <AvatarFallback className="bg-primary/10 text-sm text-primary">
-              {user?.avatarEmoji ?? '🙂'}
+              {user?.name ? user.name.charAt(0).toUpperCase() : '🙂'}
             </AvatarFallback>
           </Avatar>
           <span className="hidden text-sm font-medium sm:inline">{user?.name ?? 'Learner'}</span>
@@ -105,7 +105,7 @@ function UserMenu() {
 export function AppShell() {
   const mobileSidebarOpen = useUIStore((s) => s.mobileSidebarOpen)
   const setMobileSidebarOpen = useUIStore((s) => s.setMobileSidebarOpen)
-  const streak = useCurrentStreak()
+  const streak = useStreak().data?.current_streak ?? 0
   const location = useLocation()
   useOllamaStatusPoller()
 

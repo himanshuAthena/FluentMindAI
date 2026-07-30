@@ -41,7 +41,8 @@ export function HeroSection() {
             </Button>
           </div>
           <p className="mt-6 text-xs text-muted-foreground">
-            Runs entirely in your browser. No signup, no credit card, no data leaves your device.
+            Free account, no credit card. Your progress syncs securely so you can pick up
+            anywhere.
           </p>
         </motion.div>
 

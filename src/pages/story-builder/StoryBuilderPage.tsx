@@ -16,13 +16,14 @@ import { buildStoryContinuationPrompt } from '@/utils/promptTemplates'
 import type { StoryTurn } from '@/types'
 import * as storiesService from '@/services/stories'
 import * as progressService from '@/services/progress'
-import { evaluateAchievements } from '@/services/achievements'
+import { useEvaluateAchievements } from '@/hooks/useEvaluateAchievements'
 
 export default function StoryBuilderPage() {
   const { sendMessage, isLoading } = useOllamaChat()
   const { status } = useOllamaStatus()
   const { connectHint, troubleshoot } = useAiProviderMessages()
   const { speak } = useSpeechSynthesis()
+  const evaluateAchievements = useEvaluateAchievements()
   const autoSpeak = useSettingsStore((s) => s.autoSpeak)
   const scrollRef = useRef<HTMLDivElement>(null)
 

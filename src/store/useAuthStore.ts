@@ -1,18 +1,30 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 
-export interface LocalUser {
+export interface Profile {
+  id: string
   name: string
-  avatarEmoji: string
-  goalMinutesPerDay: number
-  createdAt: string
+  email: string
+  profile_image: string | null
+  native_language: string
+  english_level: string
+  country: string
+  timezone: string
+  daily_goal: number
+  streak: number
+  xp: number
+  subscription_type: string
+  created_at: string
 }
 
 export interface AuthState {
-  user: LocalUser | null
+  user: Profile | null
+  accessToken: string | null
+  refreshToken: string | null
   isAuthenticated: boolean
-  login: (name: string, avatarEmoji: string) => void
-  updateGoal: (goalMinutesPerDay: number) => void
+  setSession: (user: Profile, accessToken: string, refreshToken: string) => void
+  setTokens: (accessToken: string, refreshToken: string) => void
+  setUser: (user: Profile) => void
   logout: () => void
 }
 
@@ -20,17 +32,14 @@ export const useAuthStore = create<AuthState>()(
   persist(
     (set) => ({
       user: null,
+      accessToken: null,
+      refreshToken: null,
       isAuthenticated: false,
-      login: (name, avatarEmoji) =>
-        set({
-          user: { name, avatarEmoji, goalMinutesPerDay: 10, createdAt: new Date().toISOString() },
-          isAuthenticated: true,
-        }),
-      updateGoal: (goalMinutesPerDay) =>
-        set((state) => ({
-          user: state.user ? { ...state.user, goalMinutesPerDay } : state.user,
-        })),
-      logout: () => set({ user: null, isAuthenticated: false }),
+      setSession: (user, accessToken, refreshToken) =>
+        set({ user, accessToken, refreshToken, isAuthenticated: true }),
+      setTokens: (accessToken, refreshToken) => set({ accessToken, refreshToken }),
+      setUser: (user) => set({ user }),
+      logout: () => set({ user: null, accessToken: null, refreshToken: null, isAuthenticated: false }),
     }),
     { name: 'fluentmind-auth' },
   ),

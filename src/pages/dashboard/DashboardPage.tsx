@@ -8,19 +8,13 @@ import { ContinueLearningGrid } from '@/features/dashboard/ContinueLearningGrid'
 import { RecentMistakesCard } from '@/features/dashboard/RecentMistakesCard'
 import { WeeklyProgressChartCard } from '@/features/dashboard/WeeklyProgressChartCard'
 import { VocabularyGrowthChartCard } from '@/features/dashboard/VocabularyGrowthChartCard'
-import { useCurrentStreak, useTodayProgress, useWeeklyTotals } from '@/hooks/useProgress'
-import { useVocabularyStats } from '@/hooks/useVocabulary'
+import { useDashboardOverview } from '@/hooks/useDashboard'
 import { useAuthStore } from '@/store/useAuthStore'
 import { formatMinutes } from '@/utils/date'
 
 export default function DashboardPage() {
   const user = useAuthStore((s) => s.user)
-  const streak = useCurrentStreak()
-  const today = useTodayProgress()
-  const weekly = useWeeklyTotals()
-  const vocabStats = useVocabularyStats()
-
-  const statsReady = today !== undefined && weekly !== undefined
+  const { data: overview } = useDashboardOverview()
 
   return (
     <div className="space-y-6">
@@ -31,31 +25,31 @@ export default function DashboardPage() {
       />
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {statsReady ? (
+        {overview ? (
           <>
             <StatCard
               icon={Sparkles}
               label="Current streak"
-              value={`${streak} day${streak === 1 ? '' : 's'}`}
+              value={`${overview.streak.current_streak} day${overview.streak.current_streak === 1 ? '' : 's'}`}
               accentClassName="bg-status-warning/10 text-status-warning"
             />
             <StatCard
-              icon={Mic}
-              label="Confidence today"
-              value={today.confidenceScore > 0 ? today.confidenceScore : '—'}
+              icon={Sparkles}
+              label="XP today"
+              value={overview.today.xp_earned}
               accentClassName="bg-status-good/10 text-success-text"
             />
             <StatCard
               icon={Library}
               label="Vocabulary learned"
-              value={vocabStats.total}
-              hint={`${vocabStats.dueToday} due for review`}
+              value={overview.vocabulary.total_words}
+              hint={`${overview.vocabulary.weak_words} need review`}
             />
             <StatCard
               icon={Mic}
-              label="Speaking time"
-              value={formatMinutes(weekly.speakingMinutes)}
-              hint="this week"
+              label="Speaking time today"
+              value={formatMinutes(overview.today.minutes_practiced)}
+              hint={overview.streak.goal_met_today ? 'Goal reached! 🎉' : 'Keep going today'}
               accentClassName="bg-[#1baf7a]/10 text-[#1baf7a]"
             />
           </>

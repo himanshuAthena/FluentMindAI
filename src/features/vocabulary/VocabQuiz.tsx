@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { toast } from 'sonner'
 import { Brain, CheckCircle2, RotateCcw } from 'lucide-react'
-import type { VocabularyWord } from '@/types'
+import type { UserVocabularyEntry } from '@/types'
 import { GlassCard } from '@/components/shared/GlassCard'
 import { EmptyState } from '@/components/shared/EmptyState'
 import { Button } from '@/components/ui/button'
@@ -12,10 +12,10 @@ import { useOllamaStatus } from '@/hooks/useOllamaStatus'
 import { useAiProviderMessages } from '@/hooks/useAiProviderMessages'
 import { buildVocabQuizPrompt } from '@/utils/promptTemplates'
 import { quizQuestionListSchema, type QuizQuestion } from '@/utils/aiSchemas'
-import * as vocabularyService from '@/services/vocabulary'
+import { useReviewWord } from '@/hooks/useVocabulary'
 
 interface VocabQuizProps {
-  candidates: VocabularyWord[]
+  candidates: UserVocabularyEntry[]
 }
 
 type Phase = 'idle' | 'generating' | 'quiz' | 'result'
@@ -24,6 +24,7 @@ export function VocabQuiz({ candidates }: VocabQuizProps) {
   const { sendJson } = useOllamaChat()
   const { status } = useOllamaStatus()
   const { connectHint } = useAiProviderMessages()
+  const reviewWord = useReviewWord()
   const [phase, setPhase] = useState<Phase>('idle')
   const [questions, setQuestions] = useState<QuizQuestion[]>([])
   const [answers, setAnswers] = useState<Record<number, number>>({})
@@ -35,7 +36,7 @@ export function VocabQuiz({ candidates }: VocabQuizProps) {
     try {
       const result = await sendJson(
         quizQuestionListSchema,
-        buildVocabQuizPrompt(pool.map((w) => ({ word: w.word, meaning: w.englishMeaning }))),
+        buildVocabQuizPrompt(pool.map((w) => ({ word: w.vocabulary.word, meaning: w.vocabulary.meaning }))),
       )
       setQuestions(result.questions)
       setAnswers({})
@@ -49,10 +50,10 @@ export function VocabQuiz({ candidates }: VocabQuizProps) {
   const submitQuiz = async () => {
     await Promise.all(
       questions.map(async (q, i) => {
-        const match = pool.find((w) => w.word.toLowerCase() === q.word.toLowerCase())
-        if (match?.id === undefined) return
+        const match = pool.find((w) => w.vocabulary.word.toLowerCase() === q.word.toLowerCase())
+        if (!match) return
         const correct = answers[i] === q.correctIndex
-        await vocabularyService.reviewWord(match.id, correct ? 4 : 1)
+        await reviewWord.mutateAsync({ id: match.id, correct })
       }),
     )
     setPhase('result')

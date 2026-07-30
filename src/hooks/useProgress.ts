@@ -1,35 +1,18 @@
-import { useLiveQuery } from 'dexie-react-hooks'
-import * as progressService from '@/services/progress'
-import * as analyticsService from '@/services/analytics'
+import { useQuery } from '@tanstack/react-query'
+import * as progressApi from '@/services/progressApi'
 
-export function useTodayProgress() {
-  return useLiveQuery(() => progressService.getToday(), [])
+export function useDailyProgress(date?: string) {
+  return useQuery({ queryKey: ['progress', 'daily', date], queryFn: () => progressApi.fetchDaily(date) })
 }
 
-export function useProgressRange(days: number) {
-  return useLiveQuery(() => progressService.getRange(days), [days]) ?? []
+export function useWeeklyProgress() {
+  return useQuery({ queryKey: ['progress', 'weekly'], queryFn: progressApi.fetchWeekly })
 }
 
-export function useCurrentStreak() {
-  return useLiveQuery(() => progressService.getCurrentStreak(), []) ?? 0
+export function useMonthlyProgress() {
+  return useQuery({ queryKey: ['progress', 'monthly'], queryFn: progressApi.fetchMonthly })
 }
 
-export function useHeatmapData(days = 182) {
-  return useLiveQuery(() => progressService.getHeatmapData(days), [days]) ?? []
-}
-
-export function useDailyChartData(days = 7) {
-  return useLiveQuery(() => analyticsService.getDailyChartData(days), [days]) ?? []
-}
-
-export function useVocabularyGrowth(days = 30) {
-  return useLiveQuery(() => analyticsService.getVocabularyGrowth(days), [days]) ?? []
-}
-
-export function useWeeklyTotals() {
-  return useLiveQuery(() => analyticsService.getWeeklyTotals(), [])
-}
-
-export function useAllTimeTotals() {
-  return useLiveQuery(() => analyticsService.getAllTimeTotals(), [])
+export function useStreak() {
+  return useQuery({ queryKey: ['progress', 'streak'], queryFn: progressApi.fetchStreak })
 }

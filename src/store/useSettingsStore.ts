@@ -4,6 +4,11 @@ import { DEFAULT_OLLAMA_BASE_URL } from '@/services/ollama'
 import { DEFAULT_GEMINI_MODEL } from '@/services/gemini'
 import type { AIProvider } from '@/types'
 
+export type ApiEnvironment = 'local' | 'live'
+
+const DEFAULT_LOCAL_API_BASE_URL = 'http://localhost:8000/api/v1'
+const DEFAULT_LIVE_API_BASE_URL = 'https://fluentmindai-backend-1.onrender.com/api/v1'
+
 export interface SettingsState {
   aiProvider: AIProvider
   ollamaBaseUrl: string
@@ -15,6 +20,9 @@ export interface SettingsState {
   speechVoiceURI: string | null
   speechLang: string
   autoSpeak: boolean
+  apiEnvironment: ApiEnvironment
+  localApiBaseUrl: string
+  liveApiBaseUrl: string
   setAiProvider: (provider: AIProvider) => void
   setOllamaBaseUrl: (url: string) => void
   setOllamaModel: (model: string) => void
@@ -25,6 +33,9 @@ export interface SettingsState {
   setSpeechVoiceURI: (voiceURI: string | null) => void
   setSpeechLang: (lang: string) => void
   setAutoSpeak: (autoSpeak: boolean) => void
+  setApiEnvironment: (env: ApiEnvironment) => void
+  setLocalApiBaseUrl: (url: string) => void
+  setLiveApiBaseUrl: (url: string) => void
   resetSettings: () => void
 }
 
@@ -39,6 +50,9 @@ const DEFAULTS = {
   speechVoiceURI: null as string | null,
   speechLang: 'en-US',
   autoSpeak: true,
+  apiEnvironment: 'local' as ApiEnvironment,
+  localApiBaseUrl: import.meta.env.VITE_API_BASE_URL ?? DEFAULT_LOCAL_API_BASE_URL,
+  liveApiBaseUrl: DEFAULT_LIVE_API_BASE_URL,
 }
 
 export const useSettingsStore = create<SettingsState>()(
@@ -55,6 +69,9 @@ export const useSettingsStore = create<SettingsState>()(
       setSpeechVoiceURI: (speechVoiceURI) => set({ speechVoiceURI }),
       setSpeechLang: (speechLang) => set({ speechLang }),
       setAutoSpeak: (autoSpeak) => set({ autoSpeak }),
+      setApiEnvironment: (apiEnvironment) => set({ apiEnvironment }),
+      setLocalApiBaseUrl: (localApiBaseUrl) => set({ localApiBaseUrl }),
+      setLiveApiBaseUrl: (liveApiBaseUrl) => set({ liveApiBaseUrl }),
       resetSettings: () => set(DEFAULTS),
     }),
     { name: 'fluentmind-settings' },

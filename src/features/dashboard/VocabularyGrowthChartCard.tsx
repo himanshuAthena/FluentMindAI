@@ -1,11 +1,13 @@
 import { GlassCard } from '@/components/shared/GlassCard'
 import { TrendAreaChart } from '@/components/shared/charts/TrendAreaChart'
-import { useVocabularyGrowth } from '@/hooks/useProgress'
+import { useMonthlyProgress } from '@/hooks/useProgress'
+import { toVocabularyGrowth } from '@/services/progressApi'
 import { useVocabularyStats } from '@/hooks/useVocabulary'
 
 export function VocabularyGrowthChartCard() {
-  const data = useVocabularyGrowth(30)
+  const { data: monthly } = useMonthlyProgress()
   const stats = useVocabularyStats()
+  const data = toVocabularyGrowth(monthly?.days ?? [], stats.total)
 
   return (
     <GlassCard className="p-5">

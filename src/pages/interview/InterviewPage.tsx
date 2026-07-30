@@ -15,12 +15,13 @@ import { interviewScoreSchema, type InterviewScore } from '@/utils/aiSchemas'
 import type { InterviewAnswer, InterviewTrack } from '@/types'
 import * as conversationsService from '@/services/conversations'
 import * as progressService from '@/services/progress'
-import { evaluateAchievements } from '@/services/achievements'
+import { useEvaluateAchievements } from '@/hooks/useEvaluateAchievements'
 
 export default function InterviewPage() {
   const { sendJson, isLoading } = useOllamaChat()
   const { status } = useOllamaStatus()
   const { connectHint, troubleshoot } = useAiProviderMessages()
+  const evaluateAchievements = useEvaluateAchievements()
   const [track, setTrack] = useState<InterviewTrack | null>(null)
   const [questionIndex, setQuestionIndex] = useState(0)
   const [answers, setAnswers] = useState<InterviewAnswer[]>([])

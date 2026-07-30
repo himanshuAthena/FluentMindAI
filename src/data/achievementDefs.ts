@@ -114,7 +114,7 @@ export const achievementDefs: AchievementDef[] = [
   {
     key: 'mistakes_reviewed_20',
     title: 'Growth Mindset',
-    description: 'Review 20 mistakes in your journal',
+    description: 'Resolve 20 mistakes in your journal',
     icon: CheckCircle2,
     category: 'milestone',
     target: 20,
@@ -122,7 +122,7 @@ export const achievementDefs: AchievementDef[] = [
   {
     key: 'confidence_80',
     title: 'Confident Speaker',
-    description: 'Reach an 80+ confidence score in a session',
+    description: 'Reach an 80+ average confidence score',
     icon: Sparkles,
     category: 'milestone',
     target: 80,

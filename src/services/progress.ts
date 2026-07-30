@@ -1,8 +1,8 @@
 import { db } from './db'
-import type { DailyProgress } from '@/types'
+import type { LegacyDailyProgress } from '@/types'
 import { addDays, lastNDateKeys, todayKey, toDateKey } from '@/utils/date'
 
-function emptyDay(date: string): DailyProgress {
+function emptyDay(date: string): LegacyDailyProgress {
   return {
     date,
     speakingMinutes: 0,
@@ -13,16 +13,16 @@ function emptyDay(date: string): DailyProgress {
   }
 }
 
-export async function getDay(date: string): Promise<DailyProgress> {
+export async function getDay(date: string): Promise<LegacyDailyProgress> {
   const existing = await db.dailyProgress.get(date)
   return existing ?? emptyDay(date)
 }
 
-export function getToday(): Promise<DailyProgress> {
+export function getToday(): Promise<LegacyDailyProgress> {
   return getDay(todayKey())
 }
 
-async function upsert(date: string, patch: Partial<Omit<DailyProgress, 'date'>>): Promise<void> {
+async function upsert(date: string, patch: Partial<Omit<LegacyDailyProgress, 'date'>>): Promise<void> {
   const current = await getDay(date)
   await db.dailyProgress.put({ ...current, ...patch })
 }
@@ -55,7 +55,7 @@ export async function recordConfidenceScore(score: number): Promise<void> {
   await upsert(current.date, { confidenceScore: Math.round(blended) })
 }
 
-export async function getRange(days: number): Promise<DailyProgress[]> {
+export async function getRange(days: number): Promise<LegacyDailyProgress[]> {
   const keys = lastNDateKeys(days)
   const records = await db.dailyProgress.where('date').anyOf(keys).toArray()
   const byDate = new Map(records.map((r) => [r.date, r]))

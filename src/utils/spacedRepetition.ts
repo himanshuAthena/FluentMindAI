@@ -1,4 +1,4 @@
-import type { VocabStatus, VocabularyWord } from '@/types'
+import type { LegacyVocabStatus as VocabStatus, LegacyVocabularyWord as VocabularyWord } from '@/types'
 import { addDays, toDateKey } from './date'
 
 /** Recall quality on a 0-5 scale, SM-2 style. */

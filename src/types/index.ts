@@ -1,5 +1,6 @@
 export * from './common'
 export * from './vocabulary'
+export * from './speaking'
 export * from './mistake'
 export * from './conversation'
 export * from './progress'

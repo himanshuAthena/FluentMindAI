@@ -1,20 +1,25 @@
-import { db } from './db'
-import type { RoleplaySession } from '@/types'
+import { get, post, type Paginated } from '@/services/apiClient'
+import type { RoleplayConversation, RoleplayScenario } from '@/types'
 
-export type SaveRoleplayInput = Omit<RoleplaySession, 'id' | 'createdAt'>
-
-export async function saveSession(input: SaveRoleplayInput): Promise<number> {
-  const id = await db.roleplays.add({ ...input, createdAt: new Date().toISOString() })
-  return id as number
+export function fetchScenarios(): Promise<Paginated<RoleplayScenario>> {
+  return get<Paginated<RoleplayScenario>>('/roleplay/scenarios/', { params: { page_size: 100 } })
 }
 
-export function getSessions(personaId?: string): Promise<RoleplaySession[]> {
-  if (personaId) {
-    return db.roleplays.where('personaId').equals(personaId).reverse().sortBy('createdAt')
-  }
-  return db.roleplays.orderBy('createdAt').reverse().toArray()
+export function startConversation(scenarioId: string): Promise<RoleplayConversation> {
+  return post<RoleplayConversation>('/roleplay/start/', { scenario_id: scenarioId })
 }
 
-export function getRecentSessions(limit = 5): Promise<RoleplaySession[]> {
-  return db.roleplays.orderBy('createdAt').reverse().limit(limit).toArray()
+export function continueConversation(
+  conversationId: string,
+  message: string,
+): Promise<RoleplayConversation> {
+  return post<RoleplayConversation>(`/roleplay/${conversationId}/continue/`, { message })
+}
+
+export function endConversation(conversationId: string): Promise<RoleplayConversation> {
+  return post<RoleplayConversation>(`/roleplay/${conversationId}/end/`)
+}
+
+export function fetchHistory(pageSize = 10): Promise<Paginated<RoleplayConversation>> {
+  return get<Paginated<RoleplayConversation>>('/roleplay/history/', { params: { page_size: pageSize } })
 }

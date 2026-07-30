@@ -6,16 +6,15 @@ import { FlashcardReviewer } from '@/features/vocabulary/FlashcardReviewer'
 import { VocabStatusBoard } from '@/features/vocabulary/VocabStatusBoard'
 import { VocabQuiz } from '@/features/vocabulary/VocabQuiz'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { useAllVocabulary, useDueVocabulary, useVocabularyStats } from '@/hooks/useVocabulary'
-import { evaluateAchievements } from '@/services/achievements'
+import { useDueVocabulary, useUserVocabulary, useVocabularyStats } from '@/hooks/useVocabulary'
+import { useEvaluateAchievements } from '@/hooks/useEvaluateAchievements'
 
 export default function VocabularyLabPage() {
-  const allWords = useAllVocabulary()
-  const dueWords = useDueVocabulary(20)
+  const { entries: allWords } = useUserVocabulary()
+  const { entries: dueWords } = useDueVocabulary(20)
   const stats = useVocabularyStats()
-  const quizCandidates = allWords.filter(
-    (w) => w.status === 'learning' || w.status === 'practicing',
-  )
+  const evaluateAchievements = useEvaluateAchievements()
+  const quizCandidates = allWords.filter((w) => w.status === 'learning' || w.status === 'reviewing')
 
   return (
     <div className="space-y-6">

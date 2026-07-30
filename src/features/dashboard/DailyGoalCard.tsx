@@ -1,14 +1,14 @@
 import { Target } from 'lucide-react'
 import { GlassCard } from '@/components/shared/GlassCard'
 import { Progress } from '@/components/ui/progress'
-import { useTodayProgress } from '@/hooks/useProgress'
+import { useDailyProgress } from '@/hooks/useProgress'
 import { useAuthStore } from '@/store/useAuthStore'
 import { formatMinutes } from '@/utils/date'
 
 export function DailyGoalCard() {
-  const today = useTodayProgress()
-  const goal = useAuthStore((s) => s.user?.goalMinutesPerDay ?? 10)
-  const done = today?.speakingMinutes ?? 0
+  const { data: today } = useDailyProgress()
+  const goal = useAuthStore((s) => s.user?.daily_goal ?? 10)
+  const done = today?.minutes_practiced ?? 0
   const pct = Math.min(100, Math.round((done / goal) * 100))
   const reached = done >= goal
 
