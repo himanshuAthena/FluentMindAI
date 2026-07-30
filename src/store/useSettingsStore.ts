@@ -50,7 +50,10 @@ const DEFAULTS = {
   speechVoiceURI: null as string | null,
   speechLang: 'en-US',
   autoSpeak: true,
-  apiEnvironment: 'local' as ApiEnvironment,
+  // Local dev (`npm run dev`) defaults to the local backend; any deployed build
+  // (Vercel, etc.) defaults to the live backend, since visitors' machines won't
+  // have a backend running on localhost.
+  apiEnvironment: (import.meta.env.PROD ? 'live' : 'local') as ApiEnvironment,
   localApiBaseUrl: import.meta.env.VITE_API_BASE_URL ?? DEFAULT_LOCAL_API_BASE_URL,
   liveApiBaseUrl: DEFAULT_LIVE_API_BASE_URL,
 }
