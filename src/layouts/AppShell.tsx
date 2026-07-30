@@ -6,7 +6,6 @@ import { cn } from '@/lib/utils'
 import { useAuthStore } from '@/store/useAuthStore'
 import { useUIStore } from '@/store/useUIStore'
 import { useStreak } from '@/hooks/useProgress'
-import { useOllamaStatusPoller } from '@/hooks/useOllamaStatus'
 import { Button } from '@/components/ui/button'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
 import { Sheet, SheetContent, SheetTitle } from '@/components/ui/sheet'
@@ -19,7 +18,6 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import { ThemeToggle } from '@/components/shared/ThemeToggle'
-import { ConnectionStatusBadge } from '@/components/shared/ConnectionStatusBadge'
 import { PageLoadingFallback } from '@/components/shared/PageLoadingFallback'
 
 function Brand({ collapsed }: { collapsed?: boolean }) {
@@ -107,7 +105,6 @@ export function AppShell() {
   const setMobileSidebarOpen = useUIStore((s) => s.setMobileSidebarOpen)
   const streak = useStreak().data?.current_streak ?? 0
   const location = useLocation()
-  useOllamaStatusPoller()
 
   return (
     <div className="flex min-h-svh bg-background">
@@ -152,7 +149,6 @@ export function AppShell() {
               {streak} day{streak === 1 ? '' : 's'}
             </div>
           )}
-          <ConnectionStatusBadge />
           <ThemeToggle />
           <UserMenu />
         </header>

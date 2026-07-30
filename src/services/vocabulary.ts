@@ -1,5 +1,5 @@
 import { get, post, type Paginated } from '@/services/apiClient'
-import type { UserVocabularyEntry, VocabStatus, VocabularyWordDef } from '@/types'
+import type { UserVocabularyEntry, VocabQuizQuestion, VocabStatus, VocabularyWordDef } from '@/types'
 
 export interface ListVocabularyParams {
   status?: VocabStatus
@@ -39,6 +39,12 @@ export function reviewWord(id: string, correct: boolean): Promise<UserVocabulary
 
 export function markMastered(id: string): Promise<UserVocabularyEntry> {
   return post<UserVocabularyEntry>('/vocabulary/mark-mastered/', { id })
+}
+
+export function generateQuiz(userVocabularyIds: string[]): Promise<{ questions: VocabQuizQuestion[] }> {
+  return post<{ questions: VocabQuizQuestion[] }>('/vocabulary/quiz/', {
+    user_vocabulary_ids: userVocabularyIds,
+  })
 }
 
 export function isDueForReview(entry: UserVocabularyEntry): boolean {

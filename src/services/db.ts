@@ -5,8 +5,8 @@ import type {
   LegacyDailyProgress,
   LegacyMistake,
   LegacyRoleplaySession,
+  LegacyStoryRecord,
   LegacyVocabularyWord,
-  StoryRecord,
 } from '@/types'
 
 class FluentMindDB extends Dexie {
@@ -20,7 +20,8 @@ class FluentMindDB extends Dexie {
   achievements!: EntityTable<AchievementRecord, 'id'>
   /** Orphaned — roleplay conversations now live on the backend. Kept for old export/import compatibility. */
   roleplays!: EntityTable<LegacyRoleplaySession, 'id'>
-  stories!: EntityTable<StoryRecord, 'id'>
+  /** Orphaned — stories now live on the backend. Kept for old export/import compatibility. */
+  stories!: EntityTable<LegacyStoryRecord, 'id'>
 
   constructor() {
     super('fluentmind-db')

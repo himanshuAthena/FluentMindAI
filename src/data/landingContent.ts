@@ -128,17 +128,12 @@ export const faqItems: FaqItem[] = [
   {
     question: 'Is my data private?',
     answer:
-      "Your account data (progress, vocabulary, mistakes, session history) is stored securely on FluentMind's servers so it syncs across devices. We never sell your data. Story Builder, Interview Practice, and vocabulary quizzes still run fully in your browser and only leave your device if you choose to use Gemini for those.",
+      "Your account data (progress, vocabulary, mistakes, session history) is stored securely on FluentMind's servers so it syncs across devices. We never sell your data. All AI features run through our server — no API key ever touches your browser.",
   },
   {
     question: 'Do I need the internet to use FluentMind AI?',
     answer:
-      'Yes — the Speaking Coach, Think in English, Roleplay, and vocabulary lookups all run through our server for fast, reliable AI feedback, so an internet connection is required. Story Builder and Interview Practice can optionally run offline via a local Ollama server.',
-  },
-  {
-    question: 'Should I use Gemini or Ollama?',
-    answer:
-      "This choice only affects Story Builder, Interview Practice, and vocabulary quizzes — Gemini is faster and needs no setup beyond a free API key from Google AI Studio, while Ollama runs entirely on your machine with no key, but response speed depends on your hardware. Switch between them anytime in Settings → AI Model.",
+      'Yes — every AI feature (Speaking Coach, Think in English, Roleplay, Story Builder, Interview Practice, and vocabulary lookups/quizzes) runs through our server for fast, reliable AI feedback, so an internet connection is required.',
   },
   {
     question: 'Is it really free?',

@@ -46,6 +46,13 @@ export interface VocabularyWordDef {
   created_at: string
 }
 
+export interface VocabQuizQuestion {
+  word: string
+  prompt: string
+  options: string[]
+  correct_index: number
+}
+
 export interface UserVocabularyEntry {
   id: string
   vocabulary: VocabularyWordDef

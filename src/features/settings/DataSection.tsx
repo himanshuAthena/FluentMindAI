@@ -60,7 +60,7 @@ export function DataSection() {
       </div>
       <p className="mt-1 text-sm text-muted-foreground">
         Your account progress is stored securely on our server. This backs up what's still local
-        to this browser — Story Builder, Interview Practice, and achievement badges.
+        to this browser — your achievement badges.
       </p>
 
       <div className="mt-4 flex flex-col gap-2 sm:flex-row">

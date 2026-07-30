@@ -1,9 +1,9 @@
 import { ArrowRight } from 'lucide-react'
-import type { InterviewScore } from '@/utils/aiSchemas'
+import type { InterviewScoreResult } from '@/types'
 import { GlassCard } from '@/components/shared/GlassCard'
 import { Button } from '@/components/ui/button'
 
-const METRICS: { key: keyof Omit<InterviewScore, 'feedback' | 'overall'>; label: string }[] = [
+const METRICS: { key: keyof Omit<InterviewScoreResult, 'feedback' | 'overall'>; label: string }[] = [
   { key: 'grammar', label: 'Grammar' },
   { key: 'confidence', label: 'Confidence' },
   { key: 'vocabulary', label: 'Vocabulary' },
@@ -11,7 +11,7 @@ const METRICS: { key: keyof Omit<InterviewScore, 'feedback' | 'overall'>; label:
 ]
 
 interface InterviewAnswerFeedbackProps {
-  score: InterviewScore
+  score: InterviewScoreResult
   isLastQuestion: boolean
   onNext: () => void
 }

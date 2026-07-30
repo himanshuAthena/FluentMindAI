@@ -3,7 +3,7 @@ import type { StoryTurn } from '@/types'
 import { cn } from '@/lib/utils'
 
 export function StoryTurnView({ turn }: { turn: StoryTurn }) {
-  const isAi = turn.author === 'ai'
+  const isAi = turn.role === 'assistant'
 
   return (
     <div className={cn('flex items-start gap-2.5', isAi ? '' : 'flex-row-reverse text-right')}>
@@ -21,7 +21,7 @@ export function StoryTurnView({ turn }: { turn: StoryTurn }) {
           isAi ? 'text-foreground' : 'text-foreground/90 italic',
         )}
       >
-        {turn.text}
+        {turn.content}
       </p>
     </div>
   )

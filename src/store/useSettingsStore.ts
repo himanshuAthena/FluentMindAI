@@ -1,8 +1,5 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
-import { DEFAULT_OLLAMA_BASE_URL } from '@/services/ollama'
-import { DEFAULT_GEMINI_MODEL } from '@/services/gemini'
-import type { AIProvider } from '@/types'
 
 export type ApiEnvironment = 'local' | 'live'
 
@@ -10,11 +7,6 @@ const DEFAULT_LOCAL_API_BASE_URL = 'http://localhost:8000/api/v1'
 const DEFAULT_LIVE_API_BASE_URL = 'https://fluentmindai-backend-1.onrender.com/api/v1'
 
 export interface SettingsState {
-  aiProvider: AIProvider
-  ollamaBaseUrl: string
-  ollamaModel: string
-  geminiApiKey: string
-  geminiModel: string
   speechRate: number
   speechPitch: number
   speechVoiceURI: string | null
@@ -23,11 +15,6 @@ export interface SettingsState {
   apiEnvironment: ApiEnvironment
   localApiBaseUrl: string
   liveApiBaseUrl: string
-  setAiProvider: (provider: AIProvider) => void
-  setOllamaBaseUrl: (url: string) => void
-  setOllamaModel: (model: string) => void
-  setGeminiApiKey: (key: string) => void
-  setGeminiModel: (model: string) => void
   setSpeechRate: (rate: number) => void
   setSpeechPitch: (pitch: number) => void
   setSpeechVoiceURI: (voiceURI: string | null) => void
@@ -40,11 +27,6 @@ export interface SettingsState {
 }
 
 const DEFAULTS = {
-  aiProvider: 'gemini' as AIProvider,
-  ollamaBaseUrl: DEFAULT_OLLAMA_BASE_URL,
-  ollamaModel: '',
-  geminiApiKey: '',
-  geminiModel: DEFAULT_GEMINI_MODEL,
   speechRate: 1,
   speechPitch: 1,
   speechVoiceURI: null as string | null,
@@ -62,11 +44,6 @@ export const useSettingsStore = create<SettingsState>()(
   persist(
     (set) => ({
       ...DEFAULTS,
-      setAiProvider: (aiProvider) => set({ aiProvider }),
-      setOllamaBaseUrl: (ollamaBaseUrl) => set({ ollamaBaseUrl }),
-      setOllamaModel: (ollamaModel) => set({ ollamaModel }),
-      setGeminiApiKey: (geminiApiKey) => set({ geminiApiKey }),
-      setGeminiModel: (geminiModel) => set({ geminiModel }),
       setSpeechRate: (speechRate) => set({ speechRate }),
       setSpeechPitch: (speechPitch) => set({ speechPitch }),
       setSpeechVoiceURI: (speechVoiceURI) => set({ speechVoiceURI }),

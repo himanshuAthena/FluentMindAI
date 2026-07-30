@@ -1,16 +1,15 @@
-import { useLiveQuery } from 'dexie-react-hooks'
 import { BookOpenText } from 'lucide-react'
-import { getAllStories } from '@/services/stories'
+import { useStories } from '@/hooks/useStory'
 import { GlassCard } from '@/components/shared/GlassCard'
 import { EmptyState } from '@/components/shared/EmptyState'
 
 interface StoryHistoryListProps {
-  activeStoryId: number | null
-  onSelect: (id: number) => void
+  activeStoryId: string | null
+  onSelect: (id: string) => void
 }
 
 export function StoryHistoryList({ activeStoryId, onSelect }: StoryHistoryListProps) {
-  const stories = useLiveQuery(() => getAllStories(), []) ?? []
+  const { stories } = useStories()
 
   if (stories.length === 0) {
     return (
@@ -26,20 +25,15 @@ export function StoryHistoryList({ activeStoryId, onSelect }: StoryHistoryListPr
   return (
     <div className="space-y-2">
       {stories.map((story) => (
-        <button
-          key={story.id}
-          type="button"
-          onClick={() => story.id !== undefined && onSelect(story.id)}
-          className="w-full text-left"
-        >
+        <button key={story.id} type="button" onClick={() => onSelect(story.id)} className="w-full text-left">
           <GlassCard
             hoverLift
             className={`p-3 ${story.id === activeStoryId ? 'border-primary/50 bg-primary/5' : ''}`}
           >
             <p className="truncate text-sm font-medium text-foreground">{story.title}</p>
             <p className="text-xs text-muted-foreground">
-              {story.turns.length} turn{story.turns.length === 1 ? '' : 's'} ·{' '}
-              {new Date(story.updatedAt).toLocaleDateString()}
+              {story.turn_count} turn{story.turn_count === 1 ? '' : 's'} ·{' '}
+              {new Date(story.updated_at).toLocaleDateString()}
             </p>
           </GlassCard>
         </button>

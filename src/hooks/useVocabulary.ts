@@ -70,3 +70,9 @@ export function useMarkMastered() {
     onSuccess: () => invalidateAfterMutation(queryClient),
   })
 }
+
+export function useGenerateQuiz() {
+  return useMutation({
+    mutationFn: vocabularyService.generateQuiz,
+  })
+}

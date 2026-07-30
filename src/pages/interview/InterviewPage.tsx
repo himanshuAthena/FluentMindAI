@@ -7,25 +7,19 @@ import { SpeechInputCard } from '@/components/shared/SpeechInputCard'
 import { InterviewAnswerFeedback } from '@/features/interview/InterviewAnswerFeedback'
 import { InterviewFinalResult } from '@/features/interview/InterviewFinalResult'
 import { interviewTracks } from '@/data/interviewTracks'
-import { useOllamaChat } from '@/hooks/useOllamaChat'
-import { useOllamaStatus } from '@/hooks/useOllamaStatus'
-import { useAiProviderMessages } from '@/hooks/useAiProviderMessages'
-import { buildInterviewScoringPrompt } from '@/utils/promptTemplates'
-import { interviewScoreSchema, type InterviewScore } from '@/utils/aiSchemas'
-import type { InterviewAnswer, InterviewTrack } from '@/types'
-import * as conversationsService from '@/services/conversations'
-import * as progressService from '@/services/progress'
+import { useCompleteInterview, useScoreAnswer } from '@/hooks/useInterview'
+import type { InterviewAnswer, InterviewScoreResult, InterviewTrack } from '@/types'
 import { useEvaluateAchievements } from '@/hooks/useEvaluateAchievements'
+import { ApiError } from '@/services/apiClient'
 
 export default function InterviewPage() {
-  const { sendJson, isLoading } = useOllamaChat()
-  const { status } = useOllamaStatus()
-  const { connectHint, troubleshoot } = useAiProviderMessages()
+  const scoreAnswer = useScoreAnswer()
+  const completeInterview = useCompleteInterview()
   const evaluateAchievements = useEvaluateAchievements()
   const [track, setTrack] = useState<InterviewTrack | null>(null)
   const [questionIndex, setQuestionIndex] = useState(0)
   const [answers, setAnswers] = useState<InterviewAnswer[]>([])
-  const [pendingScore, setPendingScore] = useState<InterviewScore | null>(null)
+  const [pendingScore, setPendingScore] = useState<InterviewScoreResult | null>(null)
   const [finished, setFinished] = useState(false)
 
   const startTrack = (t: InterviewTrack) => {
@@ -41,14 +35,11 @@ export default function InterviewPage() {
     const question = track.sampleQuestions[questionIndex]
     if (!question) return
     try {
-      const score = await sendJson(
-        interviewScoreSchema,
-        buildInterviewScoringPrompt(track, question, answerText),
-      )
+      const score = await scoreAnswer.mutateAsync({ trackTitle: track.title, question, answer: answerText })
       setAnswers((prev) => [...prev, { question, answer: answerText, score }])
       setPendingScore(score)
-    } catch {
-      toast.error(`Could not score this answer. ${troubleshoot}`)
+    } catch (err) {
+      toast.error(err instanceof ApiError ? err.message : 'Could not score this answer. Please try again.')
     }
   }
 
@@ -58,27 +49,14 @@ export default function InterviewPage() {
     if (isLast) {
       setFinished(true)
       if (track) {
-        const finalAnswers = answers
-        await conversationsService.saveConversation({
-          feature: 'interview',
-          messages: finalAnswers.flatMap((a) => [
-            {
-              role: 'assistant' as const,
-              content: a.question,
-              timestamp: new Date().toISOString(),
-            },
-            { role: 'user' as const, content: a.answer, timestamp: new Date().toISOString() },
-          ]),
-          metadata: { trackId: track.id },
-        })
-        const avgConfidence = Math.round(
-          finalAnswers.reduce((sum, a) => sum + (a.score?.confidence ?? 0), 0) /
-            (finalAnswers.length || 1),
-        )
-        await progressService.addSpeakingMinutes(finalAnswers.length * 0.5)
-        await progressService.incrementSessions()
-        await progressService.recordConfidenceScore(avgConfidence)
-        await evaluateAchievements()
+        try {
+          await completeInterview.mutateAsync({ trackId: track.id, trackTitle: track.title, answers })
+          await evaluateAchievements()
+        } catch (err) {
+          toast.error(
+            err instanceof ApiError ? err.message : 'Could not save your interview results.',
+          )
+        }
       }
     } else {
       setQuestionIndex((i) => i + 1)
@@ -154,11 +132,9 @@ export default function InterviewPage() {
       ) : (
         <SpeechInputCard
           onSubmit={(text) => void handleAnswer(text)}
-          aiDisabled={status === 'disconnected'}
-          isEvaluating={isLoading}
+          isEvaluating={scoreAnswer.isPending}
           placeholder="Answer the question, or type your answer here."
           submitLabel="Submit answer"
-          disabledHint={connectHint}
         />
       )}
     </div>

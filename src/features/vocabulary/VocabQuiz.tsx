@@ -1,49 +1,38 @@
 import { useState } from 'react'
 import { toast } from 'sonner'
 import { Brain, CheckCircle2, RotateCcw } from 'lucide-react'
-import type { UserVocabularyEntry } from '@/types'
+import type { UserVocabularyEntry, VocabQuizQuestion } from '@/types'
 import { GlassCard } from '@/components/shared/GlassCard'
 import { EmptyState } from '@/components/shared/EmptyState'
 import { Button } from '@/components/ui/button'
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
 import { Label } from '@/components/ui/label'
-import { useOllamaChat } from '@/hooks/useOllamaChat'
-import { useOllamaStatus } from '@/hooks/useOllamaStatus'
-import { useAiProviderMessages } from '@/hooks/useAiProviderMessages'
-import { buildVocabQuizPrompt } from '@/utils/promptTemplates'
-import { quizQuestionListSchema, type QuizQuestion } from '@/utils/aiSchemas'
-import { useReviewWord } from '@/hooks/useVocabulary'
+import { useGenerateQuiz, useReviewWord } from '@/hooks/useVocabulary'
+import { ApiError } from '@/services/apiClient'
 
 interface VocabQuizProps {
   candidates: UserVocabularyEntry[]
 }
 
-type Phase = 'idle' | 'generating' | 'quiz' | 'result'
+type Phase = 'idle' | 'quiz' | 'result'
 
 export function VocabQuiz({ candidates }: VocabQuizProps) {
-  const { sendJson } = useOllamaChat()
-  const { status } = useOllamaStatus()
-  const { connectHint } = useAiProviderMessages()
+  const generateQuiz = useGenerateQuiz()
   const reviewWord = useReviewWord()
   const [phase, setPhase] = useState<Phase>('idle')
-  const [questions, setQuestions] = useState<QuizQuestion[]>([])
+  const [questions, setQuestions] = useState<VocabQuizQuestion[]>([])
   const [answers, setAnswers] = useState<Record<number, number>>({})
 
   const pool = candidates.slice(0, 5)
 
   const startQuiz = async () => {
-    setPhase('generating')
     try {
-      const result = await sendJson(
-        quizQuestionListSchema,
-        buildVocabQuizPrompt(pool.map((w) => ({ word: w.vocabulary.word, meaning: w.vocabulary.meaning }))),
-      )
+      const result = await generateQuiz.mutateAsync(pool.map((w) => w.id))
       setQuestions(result.questions)
       setAnswers({})
       setPhase('quiz')
-    } catch {
-      toast.error('Could not generate a quiz right now.')
-      setPhase('idle')
+    } catch (err) {
+      toast.error(err instanceof ApiError ? err.message : 'Could not generate a quiz right now.')
     }
   }
 
@@ -52,7 +41,7 @@ export function VocabQuiz({ candidates }: VocabQuizProps) {
       questions.map(async (q, i) => {
         const match = pool.find((w) => w.vocabulary.word.toLowerCase() === q.word.toLowerCase())
         if (!match) return
-        const correct = answers[i] === q.correctIndex
+        const correct = answers[i] === q.correct_index
         await reviewWord.mutateAsync({ id: match.id, correct })
       }),
     )
@@ -77,27 +66,15 @@ export function VocabQuiz({ candidates }: VocabQuizProps) {
         <p className="max-w-sm text-sm text-muted-foreground">
           Get a quick AI-generated multiple-choice quiz from {pool.length} of your words.
         </p>
-        <Button onClick={() => void startQuiz()} disabled={status === 'disconnected'}>
-          Generate quiz
+        <Button onClick={() => void startQuiz()} disabled={generateQuiz.isPending}>
+          {generateQuiz.isPending ? 'Generating…' : 'Generate quiz'}
         </Button>
-        {status === 'disconnected' && (
-          <p className="text-xs text-muted-foreground">{connectHint}</p>
-        )}
-      </GlassCard>
-    )
-  }
-
-  if (phase === 'generating') {
-    return (
-      <GlassCard className="flex flex-col items-center gap-2 p-8 text-center text-muted-foreground">
-        <Brain className="size-6 animate-pulse text-primary" />
-        Generating your quiz…
       </GlassCard>
     )
   }
 
   if (phase === 'result') {
-    const score = questions.filter((q, i) => answers[i] === q.correctIndex).length
+    const score = questions.filter((q, i) => answers[i] === q.correct_index).length
     return (
       <GlassCard className="flex flex-col items-center gap-3 p-8 text-center">
         <p className="text-3xl font-semibold text-foreground">
